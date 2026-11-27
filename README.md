@@ -72,3 +72,5 @@ default_tools_approval_mode = "approve"
 The setting survives updates, but `teachback uninstall` removes it along with the plugin.
 
 [Changelog](https://github.com/pedroven/teachback/blob/main/CHANGELOG.md) · [Contributing](https://github.com/pedroven/teachback/blob/main/docs/contributing.md)
+
+[Experiment write-up: Teachback: learning while coding with AI](https://dev.to/pedroven/teachback-learning-while-coding-with-ai-165g)
