@@ -130,6 +130,48 @@ def test_rate_twice():
         ledger.rate("a", "Good", T0 + DAY)
 
 
+def test_edit_review_recomputes_from_before():
+    ledger.add("A", "n", now=T0)
+    ledger.add("B", "n", now=T0)
+    again = ledger.rate("a", "Again", T0 + DAY)
+    good = ledger.edit_review("a", "Good", T0 + DAY)
+    ledger.rate("b", "Good", T0 + DAY)
+    assert good > again
+    a, b = ledger.load()["concepts"]["a"], ledger.load()["concepts"]["b"]
+    assert a["last_review"]["rating"] == "Good"
+    assert a["card"]["stability"] == b["card"]["stability"]
+    assert a["card"]["difficulty"] == b["card"]["difficulty"]
+    # A second edit still replays the original pre-review card, not a stacked review.
+    ledger.edit_review("a", "Easy", T0 + DAY)
+    assert ledger.load()["concepts"]["a"]["last_review"]["rating"] == "Easy"
+
+
+def test_edit_review_only_today():
+    ledger.add("A", "n", now=T0)
+    ledger.rate("a", "Again", T0 + DAY)
+    with pytest.raises(ValueError, match="not today"):
+        ledger.edit_review("a", "Good", T0 + 2 * DAY)
+
+
+def test_edit_review_without_saved_review(saved):
+    with pytest.raises(ValueError, match="no saved review"):
+        ledger.edit_review("a", "Good", T0)
+
+
+def test_edit_archived_review_brings_it_back():
+    id = ledger.add("A", "n", now=T0)
+    now = T0 + DAY
+    for _ in range(1, 15):
+        if ledger.rate(id, "Good", now) == "archived":
+            break
+        now = datetime.fromisoformat(ledger.load()["concepts"][id]["card"]["due"])
+    else:
+        pytest.fail("still not archived after 14 Good reviews")
+    assert ledger.edit_review(id, "Again", now) != "archived"
+    data = ledger.load()
+    assert id in data["concepts"] and id not in data["archive"]
+
+
 def test_add_duplicate():
     ledger.add("HTTP 401 vs 403", "n", now=T0)
     with pytest.raises(ValueError, match="already exists"):

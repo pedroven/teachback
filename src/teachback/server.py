@@ -22,7 +22,8 @@ app = MCPServer(
         "- When the user shows a gap in a concept, offer to add it with teachback_add. "
         "Add it only if they agree.\n"
         "- When the user asks you to add a concept to their reviews, add it with teachback_add.\n"
-        "- Grade each review answer honestly as Again, Hard, Good or Easy, and tell the user the grade."
+        "- Grade each review answer honestly as Again, Hard, Good or Easy, and tell the user the grade.\n"
+        "- If the user says the grade was wrong or asks to change it, update it with teachback_edit."
     ),
 )
 
@@ -58,6 +59,21 @@ def teachback_rate(id: str, rating: str) -> str:
     if days == "archived":
         return "Archived: fixed for now."
     return f"Next review in {days} day{'s' * (days != 1)}."
+
+
+@app.tool(structured_output=False)
+def teachback_edit(id: str, rating: str) -> str:
+    """Change the grade saved for a concept's most recent review, when the user says it was wrong or asks to edit it.
+
+    Only a review from today can be edited. id: the concept's id. rating: the corrected grade: Again, Hard, Good or Easy.
+    """
+    try:
+        days = ledger.edit_review(id, rating)
+    except ValueError as e:
+        raise ToolError(str(e)) from None
+    if days == "archived":
+        return "Updated. Archived: fixed for now."
+    return f"Updated. Next review in {days} day{'s' * (days != 1)}."
 
 
 @app.tool(structured_output=False)

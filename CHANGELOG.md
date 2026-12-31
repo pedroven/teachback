@@ -4,6 +4,12 @@ Notable changes to teachback. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
+### Added
+
+- `teachback_edit`: change the grade saved for a review from today, when it was a mistake or a typo. The schedule is recomputed from the card before that review, and an archived concept comes back if the new grade keeps it due sooner.
+
 ## [0.1.3] - 2026-11-12
 
 ### Changed

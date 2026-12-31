@@ -47,6 +47,7 @@ Turn it on with `/teachback` in Claude Code, `$teachback` in Codex or `@teachbac
 
 - **Adding a concept:** when you show a gap in a concept, the agent offers to add it to your reviews, and adds it only if you agree. You can also ask it to add one. Pairing mode makes the same offer after you pass an explanation you got stuck on.
 - **Being asked:** at session start, the agent gets the one concept that's due, if any. It asks you one question, grades your answer Again, Hard, Good or Easy, and saves the grade. That's at most one question per session, and the first comes a day after the concept is added.
+- **Correcting a grade:** if you mistyped a grade or graded it by mistake, ask the agent to change it. Only a review from today can be edited.
 - **Leaving:** once a concept's next review would be more than 180 days away, it moves to the file's `archive` section.
 - **Your data:** `~/.teachback/concepts.json`, written only by teachback. `TEACHBACK_HOME` changes the folder. The file is indented JSON, so `cat` shows what's in it.
 - **No session-start hook?** Run the `review` prompt to review now: `/plugin:teachback:teachback:review` in Claude Code, `/teachback:review` in OpenCode.
